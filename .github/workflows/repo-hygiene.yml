@@ -1,0 +1,35 @@
+name: Repo hygiene
+
+# Blocks new PDFs/media, logs, backups, runtime state, database dumps, real
+# .env files and oversized blobs from entering git. Only files added or changed
+# relative to the base are checked, so existing legacy debt never blocks a PR.
+# See ops/README.md for the policy and the server-side sync/backup automation.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Determine base ref
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "BASE_REF=origin/${{ github.base_ref }}" >> "$GITHUB_ENV"
+          else
+            before="${{ github.event.before }}"
+            if [ -n "$before" ] && git rev-parse --verify --quiet "${before}^{commit}" >/dev/null; then
+              echo "BASE_REF=$before" >> "$GITHUB_ENV"
+            else
+              echo "BASE_REF=" >> "$GITHUB_ENV"
+            fi
+          fi
+
+      - name: Check repo hygiene
+        run: bash ops/ci/check-repo-hygiene.sh
