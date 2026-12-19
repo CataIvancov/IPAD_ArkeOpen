@@ -13,3 +13,16 @@ arke-platform/data/google-drive-text/
 
 # Stakpak session files
 .stakpak/session*
+
+# IPAD hygiene policy (enforced by ops/ci/check-repo-hygiene.sh):
+# data/media/dumps/backups/runtime-state live in Google Drive or on the server.
+server_log*.txt
+*.bak
+*.bak[0-9]
+*.orig
+*.tmp
+server-runtime-copy/
+*.sql.gz
+*.dump
+*.pgdump
+*.pdf
