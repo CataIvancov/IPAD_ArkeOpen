@@ -63,7 +63,26 @@ If Arches' `arches_ipad` runs on a different PostgreSQL instance than the
 Dockerized ArkeOpen pair, run the script once per instance with the matching
 `PGHOST`/`PGPORT`/`DBS`.
 
-### Example crontab
+### One-command install (recommended)
+
+`install-cron.sh` sets up both cron jobs for you, idempotently. Run it **once on
+the server** (it can't run from a Cloud Agent). Secrets go into a `chmod 600`
+env file it creates (`~/.config/ipad/ops.env`), never into the crontab text.
+
+```bash
+cd ~/ipad/ipad_arkeopen
+bash ops/install-cron.sh            # install or update the cron jobs
+bash ops/install-cron.sh --show     # preview without changing anything
+bash ops/install-cron.sh --uninstall
+
+# then fill in secrets:
+$EDITOR ~/.config/ipad/ops.env      # HASURA_ADMIN_SECRET, PGPASSWORD, RCLONE_REMOTE, …
+```
+
+Override schedules/paths via env, e.g. `BACKUP_SCHEDULE="0 3 * * *" bash ops/install-cron.sh`.
+Re-running replaces the managed block and preserves any other crontab entries.
+
+### Manual crontab (equivalent)
 
 ```cron
 # Nightly DB snapshot to Google Drive at 02:15 server time
